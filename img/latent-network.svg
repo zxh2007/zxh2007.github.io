@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440" viewBox="0 0 600 440">
+  <defs>
+    <radialGradient id="space"><stop stop-color="#173b50"/><stop offset="1" stop-color="#101d35"/></radialGradient>
+    <linearGradient id="signal"><stop stop-color="#849aff"/><stop offset=".55" stop-color="#65d7d5"/><stop offset="1" stop-color="#b4f4cf"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#7b9bb2" stroke-opacity=".08"/></pattern>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <rect width="600" height="440" fill="url(#space)"/>
+  <rect width="600" height="440" fill="url(#grid)"/>
+  <g fill="none" stroke="#71949f" stroke-width="1" opacity=".35">
+    <ellipse cx="300" cy="220" rx="248" ry="125" transform="rotate(-22 300 220)"/>
+    <ellipse cx="300" cy="220" rx="248" ry="125" transform="rotate(22 300 220)"/>
+    <ellipse cx="300" cy="220" rx="185" ry="185"/>
+  </g>
+  <g fill="none" stroke="url(#signal)" stroke-width="1.2" opacity=".35">
+    <path d="M90 160L220 105 355 145 505 190M90 160L220 180 355 220 505 190M90 160L220 260 355 295 505 250M90 160L220 335 355 220 505 250M90 220L220 105 355 220 505 190M90 220L220 180 355 295 505 250M90 220L220 260 355 145 505 250M90 220L220 335 355 295 505 190M90 280L220 105 355 295M90 280L220 180 355 145M90 280L220 260 355 220M90 280L220 335 355 145"/>
+    <path d="M220 105L355 295M220 180L355 220M220 260L355 295M220 335L355 220"/>
+  </g>
+  <path d="M90 220L220 180 355 220 505 190" fill="none" stroke="#64e0d1" stroke-width="2.2"/>
+  <g fill="#79e6dc" opacity=".45" filter="url(#glow)"><circle cx="220" cy="180" r="14"/><circle cx="355" cy="220" r="16"/><circle cx="505" cy="190" r="13"/></g>
+  <g fill="#172a43" stroke="#9caeff" stroke-width="2"><circle cx="90" cy="160" r="6"/><circle cx="90" cy="220" r="7"/><circle cx="90" cy="280" r="6"/></g>
+  <g fill="#122d40" stroke="#77d9dc" stroke-width="2"><circle cx="220" cy="105" r="6"/><circle cx="220" cy="180" r="9" fill="#70e3d7"/><circle cx="220" cy="260" r="6"/><circle cx="220" cy="335" r="6"/><circle cx="355" cy="145" r="7"/><circle cx="355" cy="220" r="10" fill="#70e3d7"/><circle cx="355" cy="295" r="7"/></g>
+  <g fill="#b6efcf" stroke="#b6efcf" stroke-width="2"><circle cx="505" cy="190" r="7"/><circle cx="505" cy="250" r="6" fill="#15343e"/></g>
+  <g fill="#91a6c3" font-family="Consolas,monospace" font-size="12" letter-spacing="2"><text x="64" y="390">INPUT</text><text x="254" y="390">LATENT</text><text x="470" y="390">OUTPUT</text></g>
+  <g fill="#6ce4d6"><circle cx="63" cy="62" r="2"/><circle cx="537" cy="92" r="2"/><circle cx="463" cy="344" r="2"/></g>
+  <path d="M46 46h18M46 46v18M554 46h-18M554 46v18M46 360v-18M554 360v-18" fill="none" stroke="#8aa2b9" opacity=".5"/>
+</svg>
