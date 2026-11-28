@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+db.json
+*.log
+node_modules/
+public/
+.deploy*/
+_multiconfig.yml
+
+# 本地预览与参考资料
+/output/
+/Hexo_Butterfly_配置参考手册.pdf
+/.env
+/.env.*

@@ -1,0 +1,11 @@
+# 首页文案；站名、作者和 GitHub 入口分别沿用站点与主题配置。
+greeting: 你好，我是
+primary_label: 阅读最新文章
+secondary_label: 关于我
+section_title: 最近的学习记录
+mottos:
+  - 功不唐捐，玉汝於成
+  - 潛龍勿用
+  - 今日事，今日畢
+  - 天上天下，唯我獨尊
+  - 我將獨自拿下四百分
