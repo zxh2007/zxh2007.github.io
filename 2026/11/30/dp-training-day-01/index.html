@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>DP 专项训练 Day 01 | 从状态设计到模型转化 | Latent Space</title><meta name="author" content="Xuanhao Zhu"><meta name="copyright" content="Xuanhao Zhu"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#f3f6fb"><meta name="description" content="DP 专项训练 Day 0100. 前言今天正式开始系统性的 DP 专项训练。原本计划每天完成 10 道题，但考虑到课程学习和其他任务，以及题目难度的逐渐提升，最终将目标调整为每天 5 道题。 相比于单纯追求 AC 数量，我更希望通过训练提高独立分析问题、设计状态、推导转移方程和进行模型转化的能力。 01. 今日训练记录   题目 Rating 知识点 状态    CF 534B 1400 贪心、">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DP 专项训练 Day 01 | 从状态设计到模型转化">
+<meta property="og:url" content="https://zxh2007.github.io/2026/11/30/dp-training-day-01/index.html">
+<meta property="og:site_name" content="Latent Space">
+<meta property="og:description" content="DP 专项训练 Day 0100. 前言今天正式开始系统性的 DP 专项训练。原本计划每天完成 10 道题，但考虑到课程学习和其他任务，以及题目难度的逐渐提升，最终将目标调整为每天 5 道题。 相比于单纯追求 AC 数量，我更希望通过训练提高独立分析问题、设计状态、推导转移方程和进行模型转化的能力。 01. 今日训练记录   题目 Rating 知识点 状态    CF 534B 1400 贪心、">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zxh2007.github.io/img/avatar.jpg">
+<meta property="article:published_time" content="2026-11-29T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-30T14:42:42.217Z">
+<meta property="article:author" content="Xuanhao Zhu">
+<meta property="article:tag" content="C++">
+<meta property="article:tag" content="Codeforces">
+<meta property="article:tag" content="DP">
+<meta property="article:tag" content="LIS">
+<meta property="article:tag" content="贪心">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zxh2007.github.io/img/avatar.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "DP 专项训练 Day 01 | 从状态设计到模型转化",
+  "url": "https://zxh2007.github.io/2026/11/30/dp-training-day-01/",
+  "image": "https://zxh2007.github.io/img/avatar.jpg",
+  "datePublished": "2026-11-29T16:00:00.000Z",
+  "dateModified": "2026-11-30T14:42:42.217Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Xuanhao Zhu",
+      "url": "https://zxh2007.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/latent-mark.svg"><link rel="canonical" href="https://zxh2007.github.io/2026/11/30/dp-training-day-01/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0c1425')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#f3f6fb')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          const mediaQueryDark = window.matchMedia('(prefers-color-scheme: dark)')
+          const mediaQueryLight = window.matchMedia('(prefers-color-scheme: light)')
+
+          if (theme === undefined) {
+            if (mediaQueryLight.matches) activateLightMode()
+            else if (mediaQueryDark.matches) activateDarkMode()
+            else {
+              const hour = new Date().getHours()
+              const start = 6
+              const end = 18
+              const isNight =
+                start < end
+                    ? hour < start || hour >= end
+                    : hour >= start || hour < end
+              isNight ? activateDarkMode() : activateLightMode()
+            }
+            mediaQueryDark.addEventListener('change', e => {
+              if (saveToLocal.get('theme') === undefined) {
+                e.matches ? activateDarkMode() : activateLightMode()
+              }
+            })
+          } else {
+            theme === 'light' ? activateLightMode() : activateDarkMode()
+          }
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.1/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: true
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'DP 专项训练 Day 01 | 从状态设计到模型转化',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/personal.css"><meta name="generator" content="Hexo 8.1.2"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">8</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-book-open"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Latent Space</span></a><a class="nav-page-title" href="/"><span class="site-name">DP 专项训练 Day 01 | 从状态设计到模型转化</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-book-open"></i><span> 文章</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-user"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">DP 专项训练 Day 01 | 从状态设计到模型转化</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-11-29T16:00:00.000Z" title="发表于 2026-11-30 00:00:00">2026-11-30</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-11-30T14:42:42.217Z" title="更新于 2026-11-30 22:42:42">2026-11-30</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/algorithms/">Algorithms</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="DP-专项训练-Day-01"><a href="#DP-专项训练-Day-01" class="headerlink" title="DP 专项训练 Day 01"></a>DP 专项训练 Day 01</h1><h2 id="00-前言"><a href="#00-前言" class="headerlink" title="00. 前言"></a>00. 前言</h2><p>今天正式开始系统性的 DP 专项训练。原本计划每天完成 10 道题，但考虑到课程学习和其他任务，以及题目难度的逐渐提升，最终将目标调整为每天 5 道题。</p>
+<p>相比于单纯追求 AC 数量，我更希望通过训练提高独立分析问题、设计状态、推导转移方程和进行模型转化的能力。</p>
+<h2 id="01-今日训练记录"><a href="#01-今日训练记录" class="headerlink" title="01. 今日训练记录"></a>01. 今日训练记录</h2><table>
+<thead>
+<tr>
+<th>题目</th>
+<th align="right">Rating</th>
+<th>知识点</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CF 534B</td>
+<td align="right">1400</td>
+<td>贪心、双向约束</td>
+<td>AC</td>
+</tr>
+<tr>
+<td>CF 698A</td>
+<td align="right">1400</td>
+<td>线性多状态 DP</td>
+<td>AC</td>
+</tr>
+<tr>
+<td>CF 1077F1</td>
+<td align="right">1900</td>
+<td>二维 DP</td>
+<td>AC</td>
+</tr>
+<tr>
+<td>CF 264B</td>
+<td align="right">1500</td>
+<td>质因数分解、值域 DP</td>
+<td>AC</td>
+</tr>
+<tr>
+<td>CF 340D</td>
+<td align="right">1500</td>
+<td>模型转化、LIS</td>
+<td>AC</td>
+</tr>
+</tbody></table>
+<ul>
+<li>今日完成：5&#x2F;5</li>
+<li>累计完成：8 题</li>
+<li>今日最高通过难度：1900</li>
+</ul>
+<hr>
+<h2 id="02-CF-534B-—-Covered-Path"><a href="#02-CF-534B-—-Covered-Path" class="headerlink" title="02. CF 534B — Covered Path"></a>02. CF 534B — Covered Path</h2><p><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/534/B">题目链接</a></p>
+<h3 id="题意"><a href="#题意" class="headerlink" title="题意"></a>题意</h3><p>已知起始速度 v1、终止速度 v2、行驶时间 t，以及相邻两秒之间允许的最大速度变化量 d，求最大行驶距离。</p>
+<h3 id="我的提问"><a href="#我的提问" class="headerlink" title="我的提问"></a>我的提问</h3><blockquote>
+<p>534B，是类似于 Chorus 的题目吗？</p>
+</blockquote>
+<p>最初我将这道题与合唱队形联系起来，因为两道题都可以从左右两个方向分析，并且最优形态都可能具有先上升、后下降的特点。</p>
+<h3 id="分析"><a href="#分析" class="headerlink" title="分析"></a>分析</h3><p>合唱队形需要分别求最长上升和最长下降子序列，而本题只需要计算每个位置受到的速度上界。</p>
+<p>对于第 i 秒：</p>
+<ul>
+<li>受到起点限制：v1 + (i - 1) × d。</li>
+<li>受到终点限制：v2 + (t - i) × d。</li>
+</ul>
+<p>两个约束必须同时满足，因此取两者的最小值。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">v[i] = <span class="built_in">min</span>(v1 + (i - <span class="number">1</span>) * d,</span><br><span class="line">           v2 + (t - i) * d);</span><br></pre></td></tr></table></figure>
+
+<p>这些速度能够同时满足相邻速度差的限制，因此可以直接求和，不必使用 DP。</p>
+<h3 id="参考代码"><a href="#参考代码" class="headerlink" title="参考代码"></a>参考代码</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> v1, v2, t, d, ans = <span class="number">0</span>;</span><br><span class="line">    cin &gt;&gt; v1 &gt;&gt; v2 &gt;&gt; t &gt;&gt; d;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= t; i++) &#123;</span><br><span class="line">        ans += <span class="built_in">min</span>(v1 + (i - <span class="number">1</span>) * d,</span><br><span class="line">                   v2 + (t - i) * d);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>时间复杂度：O(t)。</p>
+<p>空间复杂度：O(1)。</p>
+<h3 id="反思"><a href="#反思" class="headerlink" title="反思"></a>反思</h3><p>并不是所有具有递推关系的问题都需要使用 DP。</p>
+<p>当每个位置受到多个上界约束，并且这些上界能够同时达到时，可以直接通过贪心求解。</p>
+<hr>
+<h2 id="03-CF-698A-—-Vacations"><a href="#03-CF-698A-—-Vacations" class="headerlink" title="03. CF 698A — Vacations"></a>03. CF 698A — Vacations</h2><p><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/698/A">题目链接</a></p>
+<h3 id="题意-1"><a href="#题意-1" class="headerlink" title="题意"></a>题意</h3><p>每天可以休息、参加竞赛或者健身，但不能连续两天参加相同的非休息活动。求最少休息天数。</p>
+<p>每天的活动限制如下：</p>
+<table>
+<thead>
+<tr>
+<th>数值</th>
+<th>可选活动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>休息</td>
+</tr>
+<tr>
+<td>1</td>
+<td>竞赛、休息</td>
+</tr>
+<tr>
+<td>2</td>
+<td>健身、休息</td>
+</tr>
+<tr>
+<td>3</td>
+<td>竞赛、健身、休息</td>
+</tr>
+</tbody></table>
+<h3 id="我的初始思路"><a href="#我的初始思路" class="headerlink" title="我的初始思路"></a>我的初始思路</h3><p>我最初尝试利用日期的奇偶性安排活动，并通过计数求出需要休息的天数。</p>
+<p>但这种思路忽略了两个问题：</p>
+<ol>
+<li>休息日会打断原来的活动交替关系。</li>
+<li>当 a[i] &#x3D; 3 时，可以自由选择竞赛或者健身，而不是必须休息。</li>
+</ol>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">4</span><br><span class="line">3 3 3 3</span><br></pre></td></tr></table></figure>
+
+<p>可以连续四天交替参加竞赛和健身，答案为 0。</p>
+<h3 id="状态设计"><a href="#状态设计" class="headerlink" title="状态设计"></a>状态设计</h3><p>如果仅使用 dp[i] 表示前 i 天的最少休息天数，就无法记录最后一天进行了什么活动。</p>
+<p>因此增加一个维度。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dp[i][<span class="number">0</span>] <span class="comment">// 第i天休息</span></span><br><span class="line">dp[i][<span class="number">1</span>] <span class="comment">// 第i天竞赛</span></span><br><span class="line">dp[i][<span class="number">2</span>] <span class="comment">// 第i天健身</span></span><br></pre></td></tr></table></figure>
+
+<p>三个状态分别记录对应情况下前 i 天的最少休息天数。</p>
+<h3 id="状态转移"><a href="#状态转移" class="headerlink" title="状态转移"></a>状态转移</h3><p>今天休息：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dp[i][<span class="number">0</span>] = <span class="built_in">min</span>(&#123;dp[i<span class="number">-1</span>][<span class="number">0</span>],</span><br><span class="line">                dp[i<span class="number">-1</span>][<span class="number">1</span>],</span><br><span class="line">                dp[i<span class="number">-1</span>][<span class="number">2</span>]&#125;) + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>今天参加竞赛：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dp[i][<span class="number">1</span>] = <span class="built_in">min</span>(dp[i<span class="number">-1</span>][<span class="number">0</span>], dp[i<span class="number">-1</span>][<span class="number">2</span>]);</span><br></pre></td></tr></table></figure>
+
+<p>今天健身：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dp[i][<span class="number">2</span>] = <span class="built_in">min</span>(dp[i<span class="number">-1</span>][<span class="number">0</span>], dp[i<span class="number">-1</span>][<span class="number">1</span>]);</span><br></pre></td></tr></table></figure>
+
+<p>后两种转移还需要判断当天是否允许相应活动。</p>
+<h3 id="参考代码-1"><a href="#参考代码-1" class="headerlink" title="参考代码"></a>参考代码</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> dp[<span class="number">105</span>][<span class="number">3</span>];</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n;</span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line"></span><br><span class="line">    <span class="built_in">memset</span>(dp, <span class="number">0x3f</span>, <span class="keyword">sizeof</span>(dp));</span><br><span class="line">    dp[<span class="number">0</span>][<span class="number">0</span>] = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">        <span class="type">int</span> x;</span><br><span class="line">        cin &gt;&gt; x;</span><br><span class="line"></span><br><span class="line">        dp[i][<span class="number">0</span>] = <span class="built_in">min</span>(&#123;dp[i<span class="number">-1</span>][<span class="number">0</span>],</span><br><span class="line">                        dp[i<span class="number">-1</span>][<span class="number">1</span>],</span><br><span class="line">                        dp[i<span class="number">-1</span>][<span class="number">2</span>]&#125;) + <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (x == <span class="number">1</span> || x == <span class="number">3</span>)</span><br><span class="line">            dp[i][<span class="number">1</span>] = <span class="built_in">min</span>(dp[i<span class="number">-1</span>][<span class="number">0</span>], dp[i<span class="number">-1</span>][<span class="number">2</span>]);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (x == <span class="number">2</span> || x == <span class="number">3</span>)</span><br><span class="line">            dp[i][<span class="number">2</span>] = <span class="built_in">min</span>(dp[i<span class="number">-1</span>][<span class="number">0</span>], dp[i<span class="number">-1</span>][<span class="number">1</span>]);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    cout &lt;&lt; <span class="built_in">min</span>(&#123;dp[n][<span class="number">0</span>], dp[n][<span class="number">1</span>], dp[n][<span class="number">2</span>]&#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>时间复杂度：O(n)。</p>
+<p>空间复杂度：O(n)，可以使用滚动数组优化至 O(1)。</p>
+<h3 id="反思-1"><a href="#反思-1" class="headerlink" title="反思"></a>反思</h3><p>当现有状态无法完整描述影响未来决策的信息时，需要增加状态维度。</p>
+<p>这也是二维 DP 状态设计的重要依据。</p>
+<hr>
+<h2 id="04-CF-1077F1-—-Pictures-with-Kittens"><a href="#04-CF-1077F1-—-Pictures-with-Kittens" class="headerlink" title="04. CF 1077F1 — Pictures with Kittens"></a>04. CF 1077F1 — Pictures with Kittens</h2><p><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/1077/F1">题目链接</a></p>
+<h3 id="题意-2"><a href="#题意-2" class="headerlink" title="题意"></a>题意</h3><p>给定长度为 n 的数组，要求恰好选择 x 个元素，使任意连续 k 个元素中至少有一个被选中，同时最大化所选元素之和。</p>
+<h3 id="条件转化"><a href="#条件转化" class="headerlink" title="条件转化"></a>条件转化</h3><p>题目中的区间限制可以转化为三个条件：</p>
+<ul>
+<li>第一个被选元素的下标不超过 k。</li>
+<li>相邻两个被选元素的下标之差不超过 k。</li>
+<li>最后一个被选元素的下标不小于 n-k+1。</li>
+</ul>
+<p>这样就不需要逐个检查所有长度为 k 的区间。</p>
+<h3 id="状态设计-1"><a href="#状态设计-1" class="headerlink" title="状态设计"></a>状态设计</h3><p>dp[i][j] 表示已经选择 j 个元素，并且最后一个被选元素恰好为第 i 个元素时的最大权值和。</p>
+<p>其中：</p>
+<ul>
+<li>i 用于限制相邻选中元素的距离。</li>
+<li>j 用于限制选择的元素数量。</li>
+</ul>
+<p>枚举上一个被选元素的位置 p：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> p = <span class="built_in">max</span>(<span class="number">0</span>, i-k); p &lt; i; p++) &#123;</span><br><span class="line">    <span class="keyword">if</span> (dp[p][j<span class="number">-1</span>] == <span class="number">-1</span>) <span class="keyword">continue</span>;</span><br><span class="line"></span><br><span class="line">    dp[i][j] = <span class="built_in">max</span>(dp[i][j],</span><br><span class="line">                   dp[p][j<span class="number">-1</span>] + a[i]);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="我的代码错误"><a href="#我的代码错误" class="headerlink" title="我的代码错误"></a>我的代码错误</h3><p>这道题的核心状态转移写对了，但出现了几个实现问题。</p>
+<p><strong>错误一：遗漏初始状态。</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">memset</span>(dp, <span class="number">-1</span>, <span class="keyword">sizeof</span>(dp));</span><br></pre></td></tr></table></figure>
+
+<p>应该补充：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">dp[<span class="number">0</span>][<span class="number">0</span>] = <span class="number">0</span>;</span><br></pre></td></tr></table></figure>
+
+<p>否则所有状态都不可达。</p>
+<p><strong>错误二：循环变量和范围写错。</strong></p>
+<p>原代码：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">1</span>; j &lt;= <span class="built_in">max</span>(i, x); i++)</span><br></pre></td></tr></table></figure>
+
+<p>修改为：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">1</span>; j &lt;= <span class="built_in">min</span>(i, x); j++)</span><br></pre></td></tr></table></figure>
+
+<p><strong>错误三：最终答案的枚举范围错误。</strong></p>
+<p>不能枚举所有结束位置，因为最后 k 个元素中必须至少选中一个。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = n-k<span class="number">+1</span>; i &lt;= n; i++)</span><br><span class="line">    ans = <span class="built_in">max</span>(ans, dp[i][x]);</span><br></pre></td></tr></table></figure>
+
+<h3 id="参考代码-2"><a href="#参考代码-2" class="headerlink" title="参考代码"></a>参考代码</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"><span class="meta">#<span class="keyword">define</span> ll long long</span></span><br><span class="line"></span><br><span class="line">ll dp[<span class="number">205</span>][<span class="number">205</span>], a[<span class="number">205</span>];</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    ios::<span class="built_in">sync_with_stdio</span>(<span class="number">0</span>);</span><br><span class="line">    cin.<span class="built_in">tie</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> n, k, x;</span><br><span class="line">    cin &gt;&gt; n &gt;&gt; k &gt;&gt; x;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++)</span><br><span class="line">        cin &gt;&gt; a[i];</span><br><span class="line"></span><br><span class="line">    <span class="built_in">memset</span>(dp, <span class="number">-1</span>, <span class="keyword">sizeof</span>(dp));</span><br><span class="line">    dp[<span class="number">0</span>][<span class="number">0</span>] = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">1</span>; j &lt;= <span class="built_in">min</span>(i, x); j++) &#123;</span><br><span class="line">            <span class="keyword">for</span> (<span class="type">int</span> p = <span class="built_in">max</span>(<span class="number">0</span>, i-k); p &lt; i; p++) &#123;</span><br><span class="line">                <span class="keyword">if</span> (dp[p][j<span class="number">-1</span>] == <span class="number">-1</span>) <span class="keyword">continue</span>;</span><br><span class="line"></span><br><span class="line">                dp[i][j] = <span class="built_in">max</span>(dp[i][j],</span><br><span class="line">                               dp[p][j<span class="number">-1</span>] + a[i]);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    ll ans = <span class="number">-1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = n-k<span class="number">+1</span>; i &lt;= n; i++)</span><br><span class="line">        ans = <span class="built_in">max</span>(ans, dp[i][x]);</span><br><span class="line"></span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>时间复杂度：O(nxk)。</p>
+<p>空间复杂度：O(nx)。</p>
+<h3 id="反思-2"><a href="#反思-2" class="headerlink" title="反思"></a>反思</h3><p>这道题暴露出我在 DP 边界处理上的问题。</p>
+<p>以后写 DP，需要按照以下顺序检查：</p>
+<ol>
+<li>状态定义。</li>
+<li>初始化。</li>
+<li>状态转移方程。</li>
+<li>遍历顺序和边界。</li>
+<li>最终答案的提取。</li>
+</ol>
+<p>另外，本题的进阶版本 1077F2 可以使用单调队列优化，将时间复杂度降低至 O(nx)。</p>
+<hr>
+<h2 id="05-CF-264B-—-Good-Sequences"><a href="#05-CF-264B-—-Good-Sequences" class="headerlink" title="05. CF 264B — Good Sequences"></a>05. CF 264B — Good Sequences</h2><p><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/264/B">题目链接</a></p>
+<h3 id="题意-3"><a href="#题意-3" class="headerlink" title="题意"></a>题意</h3><p>从给定的严格递增序列中寻找最长的子序列，使相邻元素的最大公约数均大于 1。</p>
+<h3 id="我的提问-1"><a href="#我的提问-1" class="headerlink" title="我的提问"></a>我的提问</h3><blockquote>
+<p>快速判断两个数互质。</p>
+</blockquote>
+<p>两个整数互质的充要条件是 gcd(a,b) &#x3D; 1。</p>
+<p>C++17 可以直接使用：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">gcd</span>(a, b)</span><br></pre></td></tr></table></figure>
+
+<p>但本题要求的是相邻元素不互质，因此判断条件应该为：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">gcd</span>(a[i], a[j]) &gt; <span class="number">1</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="初始思路"><a href="#初始思路" class="headerlink" title="初始思路"></a>初始思路</h3><p>我的第一反应是使用类似 LIS 的二维枚举方式。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">1</span>; j &lt; i; j++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (<span class="built_in">gcd</span>(a[i], a[j]) &gt; <span class="number">1</span>)</span><br><span class="line">            dp[i] = <span class="built_in">max</span>(dp[i], dp[j] + <span class="number">1</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这种状态转移在正确初始化的前提下是成立的，但时间复杂度为 O(n² log A)，无法通过本题。</p>
+<h3 id="质因子-DP"><a href="#质因子-DP" class="headerlink" title="质因子 DP"></a>质因子 DP</h3><p>两个数不互质，等价于它们至少拥有一个相同的质因子。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">6  = 2 × 3</span><br><span class="line">10 = 2 × 5</span><br><span class="line">15 = 3 × 5</span><br></pre></td></tr></table></figure>
+
+<p>因此可以将原本按照元素位置建立的 DP 状态，改为按照质因子建立状态。</p>
+<p>dp[p] 表示以含有质因子 p 的数字结尾的最长合法子序列长度。</p>
+<p>假设当前数字为 30，其质因子为 2、3、5。</p>
+<p>那么：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">len = <span class="built_in">max</span>(&#123;dp[<span class="number">2</span>], dp[<span class="number">3</span>], dp[<span class="number">5</span>]&#125;) + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>随后统一更新：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">dp[<span class="number">2</span>] = len;</span><br><span class="line">dp[<span class="number">3</span>] = len;</span><br><span class="line">dp[<span class="number">5</span>] = len;</span><br></pre></td></tr></table></figure>
+
+<h3 id="我的代码错误-1"><a href="#我的代码错误-1" class="headerlink" title="我的代码错误"></a>我的代码错误</h3><p>本题进行了多次修改，主要问题集中在质因数分解。</p>
+<p><strong>错误一：使用 memset 将 int 数组初始化为 1。</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">memset</span>(dp, <span class="number">1</span>, <span class="keyword">sizeof</span>(dp));</span><br></pre></td></tr></table></figure>
+
+<p>memset 按字节填充，而不是按照整数赋值。</p>
+<p>正确写法：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">fill</span>(dp, dp + N, <span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<p>注意：这里是针对最初的 LIS 式 DP 初始化；改为质因子 DP 后，状态应初始化为 0。</p>
+<p><strong>错误二：质因数分解没有除尽。</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (x % j == <span class="number">0</span>) &#123;</span><br><span class="line">    fact.<span class="built_in">push_back</span>(j);</span><br><span class="line">    x /= j;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>例如 12 会被错误地分解出 2 和 6，而不是 2 和 3。</p>
+<p>正确写法：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (x % j == <span class="number">0</span>) &#123;</span><br><span class="line">    fact.<span class="built_in">push_back</span>(j);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (x % j == <span class="number">0</span>)</span><br><span class="line">        x /= j;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>错误三：重复增加子序列长度。</strong></p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">len = <span class="built_in">max</span>(len, dp[p]) + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>每处理一个质因子就增加一次长度，这是错误的。</p>
+<p>应该改为：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">len = <span class="built_in">max</span>(len, dp[p] + <span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="参考代码-3"><a href="#参考代码-3" class="headerlink" title="参考代码"></a>参考代码</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> dp[<span class="number">100005</span>];</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    ios::<span class="built_in">sync_with_stdio</span>(<span class="number">0</span>);</span><br><span class="line">    cin.<span class="built_in">tie</span>(<span class="number">0</span>);</span><br><span class="line"></span><br><span class="line">    <span class="type">int</span> n, ans = <span class="number">1</span>;</span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">        <span class="type">int</span> x;</span><br><span class="line">        cin &gt;&gt; x;</span><br><span class="line"></span><br><span class="line">        vector&lt;<span class="type">int</span>&gt; fact;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">2</span>; j*j &lt;= x; j++) &#123;</span><br><span class="line">            <span class="keyword">if</span> (x % j == <span class="number">0</span>) &#123;</span><br><span class="line">                fact.<span class="built_in">push_back</span>(j);</span><br><span class="line"></span><br><span class="line">                <span class="keyword">while</span> (x % j == <span class="number">0</span>)</span><br><span class="line">                    x /= j;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (x &gt; <span class="number">1</span>)</span><br><span class="line">            fact.<span class="built_in">push_back</span>(x);</span><br><span class="line"></span><br><span class="line">        <span class="type">int</span> len = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">auto</span> p : fact)</span><br><span class="line">            len = <span class="built_in">max</span>(len, dp[p] + <span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">auto</span> p : fact)</span><br><span class="line">            dp[p] = len;</span><br><span class="line"></span><br><span class="line">        ans = <span class="built_in">max</span>(ans, len);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    cout &lt;&lt; ans &lt;&lt; endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>时间复杂度：O(n√A)。</p>
+<p>空间复杂度：O(A)。</p>
+<h3 id="反思-3"><a href="#反思-3" class="headerlink" title="反思"></a>反思</h3><p>当枚举所有前驱状态的代价过大时，可以尝试提取前驱状态的公共特征，并以该特征作为新的 DP 下标。</p>
+<p>本题的公共特征就是质因子。</p>
+<p>同时，需要记住两个独立的知识点：</p>
+<ul>
+<li>试除法分解质因数时，必须处理重复质因子。</li>
+<li>对同一个元素进行多状态转移时，应先查询，再统一更新，避免重复使用当前元素。</li>
+</ul>
+<hr>
+<h2 id="06-CF-340D-—-Bubble-Sort-Graph"><a href="#06-CF-340D-—-Bubble-Sort-Graph" class="headerlink" title="06. CF 340D — Bubble Sort Graph"></a>06. CF 340D — Bubble Sort Graph</h2><p><a target="_blank" rel="noopener" href="https://codeforces.com/problemset/problem/340/D">题目链接</a></p>
+<p>这道题是今天让我印象最深的一道题。</p>
+<h3 id="我的提问一"><a href="#我的提问一" class="headerlink" title="我的提问一"></a>我的提问一</h3><blockquote>
+<p>这题建图规则是什么，翻译一下。</p>
+</blockquote>
+<p>题目要求对一个排列进行冒泡排序，每当两个元素发生交换，就在对应的两个顶点之间建立一条无向边。</p>
+<p>最终要求这张图的最大独立集大小。</p>
+<p>最大独立集是指选出的任意两个顶点之间均没有边的最大顶点集合。</p>
+<h3 id="初始思路-1"><a href="#初始思路-1" class="headerlink" title="初始思路"></a>初始思路</h3><p>我首先考虑直接建立这张图。</p>
+<p>但冒泡排序和直接枚举所有元素对建图的时间复杂度都为 O(n²)。</p>
+<p>继续求图的最大独立集也不是一个合理的解决方向。</p>
+<h3 id="核心转化"><a href="#核心转化" class="headerlink" title="核心转化"></a>核心转化</h3><p>两个元素在冒泡排序中发生交换的充要条件是，它们在原排列中构成逆序对。</p>
+<p>即：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">i &lt; j &amp;&amp; a[i] &gt; a[j]</span><br></pre></td></tr></table></figure>
+
+<p>因此，图中的每一条边都对应一个逆序对。</p>
+<p>而最大独立集要求选出的任意两个顶点之间都不存在边，也就是选出的元素之间不能存在逆序对。</p>
+<p>对于任意选中的两个位置 i、j，当 i &lt; j 时，必须满足：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a[i] &lt; a[j]</span><br></pre></td></tr></table></figure>
+
+<p>这实际上就是最长严格上升子序列（LIS）。</p>
+<p>整个问题的转化过程为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">冒泡排序建图</span><br><span class="line">      ↓</span><br><span class="line">交换元素等价于逆序对</span><br><span class="line">      ↓</span><br><span class="line">最大独立集等价于最长无逆序对子序列</span><br><span class="line">      ↓</span><br><span class="line">最长严格上升子序列 LIS</span><br></pre></td></tr></table></figure>
+
+<p>意识到这一点后，我发现这道题根本不需要建图。</p>
+<blockquote>
+<p>还真是，这步转换很重要。</p>
+</blockquote>
+<h3 id="我的提问二"><a href="#我的提问二" class="headerlink" title="我的提问二"></a>我的提问二</h3><blockquote>
+<p>为什么要二分，一路递推过去不就好了吗？</p>
+</blockquote>
+<p>普通 LIS 的确可以直接递推：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">    dp[i] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> j = <span class="number">1</span>; j &lt; i; j++) &#123;</span><br><span class="line">        <span class="keyword">if</span> (a[j] &lt; a[i])</span><br><span class="line">            dp[i] = <span class="built_in">max</span>(dp[i], dp[j] + <span class="number">1</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>但是每次都需要枚举之前的所有状态，因此复杂度为 O(n²)。</p>
+<p>二分优化的关键在于重新定义状态。</p>
+<p>tail[len-1] 表示长度为 len 的所有上升子序列中最小的末尾元素。</p>
+<p>对于相同长度的上升子序列，末尾元素越小，越容易接上后面的数字。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">1 3 8</span><br><span class="line">1 2 4</span><br></pre></td></tr></table></figure>
+
+<p>两条子序列的长度相同，但第二条子序列拥有更好的扩展潜力。</p>
+<p>由于 tail 数组始终严格递增，因此可以二分查找当前数字应该替换的位置。</p>
+<h3 id="我的提问三"><a href="#我的提问三" class="headerlink" title="我的提问三"></a>我的提问三</h3><blockquote>
+<p>lower_bound 什么意思？</p>
+</blockquote>
+<p>lower_bound 是 STL 中的二分查找函数，用于查找有序区间内第一个大于等于目标值的元素。</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">auto</span> it = <span class="built_in">lower_bound</span>(a.<span class="built_in">begin</span>(), a.<span class="built_in">end</span>(), x);</span><br></pre></td></tr></table></figure>
+
+<p>返回值为迭代器。</p>
+<p>如果找不到符合条件的元素，就返回 a.end()。</p>
+<p>与 upper_bound 的区别如下：</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>lower_bound</td>
+<td>第一个大于等于 x 的元素</td>
+</tr>
+<tr>
+<td>upper_bound</td>
+<td>第一个严格大于 x 的元素</td>
+</tr>
+<tr>
+<td>binary_search</td>
+<td>判断 x 是否存在</td>
+</tr>
+</tbody></table>
+<p>严格上升子序列使用 lower_bound，最长不下降子序列使用 upper_bound。</p>
+<h3 id="参考代码-4"><a href="#参考代码-4" class="headerlink" title="参考代码"></a>参考代码</h3><figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;bits/stdc++.h&gt;</span></span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">namespace</span> std;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line">    <span class="type">int</span> n;</span><br><span class="line">    cin &gt;&gt; n;</span><br><span class="line"></span><br><span class="line">    vector&lt;<span class="type">int</span>&gt; tail;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">1</span>; i &lt;= n; i++) &#123;</span><br><span class="line">        <span class="type">int</span> x;</span><br><span class="line">        cin &gt;&gt; x;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">auto</span> it = <span class="built_in">lower_bound</span>(tail.<span class="built_in">begin</span>(),</span><br><span class="line">                              tail.<span class="built_in">end</span>(), x);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> (it == tail.<span class="built_in">end</span>())</span><br><span class="line">            tail.<span class="built_in">push_back</span>(x);</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            *it = x;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    cout &lt;&lt; tail.<span class="built_in">size</span>() &lt;&lt; endl;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>时间复杂度：O(n log n)。</p>
+<p>空间复杂度：O(n)。</p>
+<p>注意：tail 数组本身不一定是原数组中的合法子序列，但其长度等于最长上升子序列的长度。</p>
+<h3 id="反思-4"><a href="#反思-4" class="headerlink" title="反思"></a>反思</h3><p>这道题真正的难点并不是 LIS，而是如何将看似复杂的图论问题转化成经典的序列问题。</p>
+<p>以后遇到复杂的题目描述时，可以先思考：</p>
+<ol>
+<li>题目操作的数学本质是什么？</li>
+<li>是否可以不模拟操作，直接得到操作的结果？</li>
+<li>是否能够转化为已经掌握的经典模型？</li>
+</ol>
+<p>相比于背诵算法模板，这种模型转化能力更加重要。</p>
+<hr>
+<h2 id="07-今日知识点总结"><a href="#07-今日知识点总结" class="headerlink" title="07. 今日知识点总结"></a>07. 今日知识点总结</h2><table>
+<thead>
+<tr>
+<th>知识点</th>
+<th>对应题目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>双向约束与贪心</td>
+<td>534B</td>
+</tr>
+<tr>
+<td>增加状态维度</td>
+<td>698A</td>
+</tr>
+<tr>
+<td>二维 DP 与边界条件</td>
+<td>1077F1</td>
+</tr>
+<tr>
+<td>提取公共特征优化状态转移</td>
+<td>264B</td>
+</tr>
+<tr>
+<td>逆序对与模型转化</td>
+<td>340D</td>
+</tr>
+<tr>
+<td>LIS 二分优化</td>
+<td>340D</td>
+</tr>
+<tr>
+<td>lower_bound 与 upper_bound</td>
+<td>340D</td>
+</tr>
+<tr>
+<td>试除法分解质因数</td>
+<td>264B</td>
+</tr>
+<tr>
+<td>memset 与 fill</td>
+<td>264B</td>
+</tr>
+</tbody></table>
+<h3 id="今日错误归档"><a href="#今日错误归档" class="headerlink" title="今日错误归档"></a>今日错误归档</h3><ul>
+<li>memset 初始化错误。</li>
+<li>DP 初始状态遗漏。</li>
+<li>循环变量写错。</li>
+<li>最终答案的枚举范围错误。</li>
+<li>重复质因子没有除尽。</li>
+<li>状态转移时重复增加长度。</li>
+<li>直接模拟复杂题目，没有优先考虑数学性质。</li>
+</ul>
+<h2 id="08-今日感想"><a href="#08-今日感想" class="headerlink" title="08. 今日感想"></a>08. 今日感想</h2><p>今天最大的收获不是做出了多少道 DP 题，而是认识到很多题目的关键在于改变观察问题的角度。</p>
+<p>534B 将 DP 简化为贪心，264B 将按位置转移改成按质因子转移，而 340D 则直接将图论问题转化成 LIS。</p>
+<p>算法模板解决的是如何实现，模型转化解决的是为什么可以这样实现。</p>
+<p>接下来除了继续学习新的 DP 类型，还需要加强数学性质分析、时间复杂度判断以及代码边界检查。</p>
+<p>Day 01，完成。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://zxh2007.github.io">Xuanhao Zhu</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://zxh2007.github.io/2026/11/30/dp-training-day-01/">https://zxh2007.github.io/2026/11/30/dp-training-day-01/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://zxh2007.github.io" target="_blank">Latent Space</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/C/">C++</a><a class="post-meta__tags" href="/tags/DP/">DP</a><a class="post-meta__tags" href="/tags/LIS/">LIS</a><a class="post-meta__tags" href="/tags/%E8%B4%AA%E5%BF%83/">贪心</a><a class="post-meta__tags" href="/tags/Codeforces/">Codeforces</a></div><div class="post-share"><div class="social-share" data-image="/img/avatar.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/11/27/cnn-week02/" title="卷积神经网络入门与实验记录"><img class="cover" src="/img/latent-network.svg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">卷积神经网络入门与实验记录</div></div><div class="info-2"><div class="info-item-1">在 RTX 5070 上运行四组图像分类实验，记录卷积网络的训练过程、错分样本和 CIFAR10 逐类别准确率。</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Xuanhao Zhu</div><div class="author-info-description">在代码与实验之间，慢慢理解智能。<br>记录 AI、算法与学习路上的思考。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">8</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/zxh2007"><i class="fab fa-github"></i><span>在 GitHub 找到我</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/zxh2007" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+    <button type="button" class="ls-contact-icon" data-contact-dialog="ls-qq-dialog" aria-label="QQ" title="QQ" aria-haspopup="dialog" aria-controls="ls-qq-dialog">
+      <i class="fab fa-qq" aria-hidden="true"></i>
+    </button>
+    <a class="ls-contact-icon" href="mailto:zhuxh070923@gmail.com" aria-label="发送邮件" title="Email">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+    </a>
+    <button type="button" class="ls-contact-icon ls-coin-icon" data-contact-dialog="ls-reward-dialog" aria-label="打赏" title="打赏" aria-haspopup="dialog" aria-controls="ls-reward-dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7.8"/><path d="m8.3 9 6.9-1.8M8.5 15v-3.8h7v3.2c0 .6-.3.9-.9.9h-.8m-1.8-6.8V17"/></svg>
+    </button></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">这里是我的学习笔记本。<br>从一个问题出发，用代码验证，再把过程写下来。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#DP-%E4%B8%93%E9%A1%B9%E8%AE%AD%E7%BB%83-Day-01"><span class="toc-number">1.</span> <span class="toc-text">DP 专项训练 Day 01</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#00-%E5%89%8D%E8%A8%80"><span class="toc-number">1.1.</span> <span class="toc-text">00. 前言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#01-%E4%BB%8A%E6%97%A5%E8%AE%AD%E7%BB%83%E8%AE%B0%E5%BD%95"><span class="toc-number">1.2.</span> <span class="toc-text">01. 今日训练记录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#02-CF-534B-%E2%80%94-Covered-Path"><span class="toc-number">1.3.</span> <span class="toc-text">02. CF 534B — Covered Path</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%98%E6%84%8F"><span class="toc-number">1.3.1.</span> <span class="toc-text">题意</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%8F%90%E9%97%AE"><span class="toc-number">1.3.2.</span> <span class="toc-text">我的提问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%86%E6%9E%90"><span class="toc-number">1.3.3.</span> <span class="toc-text">分析</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81"><span class="toc-number">1.3.4.</span> <span class="toc-text">参考代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E6%80%9D"><span class="toc-number">1.3.5.</span> <span class="toc-text">反思</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#03-CF-698A-%E2%80%94-Vacations"><span class="toc-number">1.4.</span> <span class="toc-text">03. CF 698A — Vacations</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%98%E6%84%8F-1"><span class="toc-number">1.4.1.</span> <span class="toc-text">题意</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E5%88%9D%E5%A7%8B%E6%80%9D%E8%B7%AF"><span class="toc-number">1.4.2.</span> <span class="toc-text">我的初始思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E8%AE%BE%E8%AE%A1"><span class="toc-number">1.4.3.</span> <span class="toc-text">状态设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E8%BD%AC%E7%A7%BB"><span class="toc-number">1.4.4.</span> <span class="toc-text">状态转移</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81-1"><span class="toc-number">1.4.5.</span> <span class="toc-text">参考代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E6%80%9D-1"><span class="toc-number">1.4.6.</span> <span class="toc-text">反思</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#04-CF-1077F1-%E2%80%94-Pictures-with-Kittens"><span class="toc-number">1.5.</span> <span class="toc-text">04. CF 1077F1 — Pictures with Kittens</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%98%E6%84%8F-2"><span class="toc-number">1.5.1.</span> <span class="toc-text">题意</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%9D%A1%E4%BB%B6%E8%BD%AC%E5%8C%96"><span class="toc-number">1.5.2.</span> <span class="toc-text">条件转化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%8A%B6%E6%80%81%E8%AE%BE%E8%AE%A1-1"><span class="toc-number">1.5.3.</span> <span class="toc-text">状态设计</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E4%BB%A3%E7%A0%81%E9%94%99%E8%AF%AF"><span class="toc-number">1.5.4.</span> <span class="toc-text">我的代码错误</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81-2"><span class="toc-number">1.5.5.</span> <span class="toc-text">参考代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E6%80%9D-2"><span class="toc-number">1.5.6.</span> <span class="toc-text">反思</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#05-CF-264B-%E2%80%94-Good-Sequences"><span class="toc-number">1.6.</span> <span class="toc-text">05. CF 264B — Good Sequences</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A2%98%E6%84%8F-3"><span class="toc-number">1.6.1.</span> <span class="toc-text">题意</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%8F%90%E9%97%AE-1"><span class="toc-number">1.6.2.</span> <span class="toc-text">我的提问</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E6%80%9D%E8%B7%AF"><span class="toc-number">1.6.3.</span> <span class="toc-text">初始思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%B4%A8%E5%9B%A0%E5%AD%90-DP"><span class="toc-number">1.6.4.</span> <span class="toc-text">质因子 DP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E4%BB%A3%E7%A0%81%E9%94%99%E8%AF%AF-1"><span class="toc-number">1.6.5.</span> <span class="toc-text">我的代码错误</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81-3"><span class="toc-number">1.6.6.</span> <span class="toc-text">参考代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E6%80%9D-3"><span class="toc-number">1.6.7.</span> <span class="toc-text">反思</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#06-CF-340D-%E2%80%94-Bubble-Sort-Graph"><span class="toc-number">1.7.</span> <span class="toc-text">06. CF 340D — Bubble Sort Graph</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%8F%90%E9%97%AE%E4%B8%80"><span class="toc-number">1.7.1.</span> <span class="toc-text">我的提问一</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%88%9D%E5%A7%8B%E6%80%9D%E8%B7%AF-1"><span class="toc-number">1.7.2.</span> <span class="toc-text">初始思路</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%BD%AC%E5%8C%96"><span class="toc-number">1.7.3.</span> <span class="toc-text">核心转化</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%8F%90%E9%97%AE%E4%BA%8C"><span class="toc-number">1.7.4.</span> <span class="toc-text">我的提问二</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%88%91%E7%9A%84%E6%8F%90%E9%97%AE%E4%B8%89"><span class="toc-number">1.7.5.</span> <span class="toc-text">我的提问三</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E4%BB%A3%E7%A0%81-4"><span class="toc-number">1.7.6.</span> <span class="toc-text">参考代码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8D%E6%80%9D-4"><span class="toc-number">1.7.7.</span> <span class="toc-text">反思</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#07-%E4%BB%8A%E6%97%A5%E7%9F%A5%E8%AF%86%E7%82%B9%E6%80%BB%E7%BB%93"><span class="toc-number">1.8.</span> <span class="toc-text">07. 今日知识点总结</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BB%8A%E6%97%A5%E9%94%99%E8%AF%AF%E5%BD%92%E6%A1%A3"><span class="toc-number">1.8.1.</span> <span class="toc-text">今日错误归档</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#08-%E4%BB%8A%E6%97%A5%E6%84%9F%E6%83%B3"><span class="toc-number">1.9.</span> <span class="toc-text">08. 今日感想</span></a></li></ol></li></ol></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Xuanhao Zhu</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.2</a></span></div><div class="footer_custom_text">在潜在空间里，记录每一次理解。</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.2"></script><script src="/js/main.js?v=5.7.2"></script><div class="js-pjax"></div><script defer src="/js/theme-toggle.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div>
+    <dialog id="ls-qq-dialog" class="ls-contact-dialog" aria-labelledby="ls-qq-title">
+      <div class="ls-contact-header"><h2 id="ls-qq-title">QQ</h2><form method="dialog"><button class="ls-contact-close" aria-label="关闭" autofocus>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button></form></div>
+      <div class="ls-qq-field">
+        <input aria-label="QQ 号码" type="text" readonly value="3388356378">
+        <button type="button" data-copy-qq>复制</button>
+      </div>
+      <p class="ls-contact-status" role="status"></p>
+    </dialog>
+    <dialog id="ls-reward-dialog" class="ls-contact-dialog" aria-labelledby="ls-reward-title">
+      <div class="ls-contact-header"><h2 id="ls-reward-title">打赏</h2><form method="dialog"><button class="ls-contact-close" aria-label="关闭" autofocus>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button></form></div>
+      <a class="ls-reward-image" href="&#x2F;img&#x2F;alipay-reward.png" target="_blank" rel="noopener" title="查看收款码原图">
+        <img src="&#x2F;img&#x2F;alipay-reward.png" width="1708" height="1811" alt="支付宝收款码" loading="lazy">
+      </a>
+    </dialog>
+    <script defer src="&#x2F;js&#x2F;author-links.js"></script></body></html>
